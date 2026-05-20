@@ -1,0 +1,260 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:Arial, sans-serif;
+
+    background:url("images/background.png");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+
+    overflow-y:auto;
+    min-height:100vh;
+}
+
+/* OVERLAY */
+.overlay{
+
+    width:100%;
+    min-height:100vh;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+
+    padding:25px;
+
+    background:rgba(0,0,0,0.35);
+}
+
+/* TOP BAR */
+.topbar{
+
+    width:100%;
+    max-width:1800px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    margin-bottom:15px;
+
+    color:white;
+    font-weight:bold;
+}
+
+/* ROUND BOX */
+.round-box{
+
+    font-size:18px;
+
+    background:rgba(0,0,0,0.7);
+
+    padding:8px 14px;
+
+    border-radius:10px;
+}
+
+/* BUTTONS (TOP) */
+button{
+
+    padding:10px 14px;
+
+    border:none;
+    border-radius:10px;
+
+    font-weight:bold;
+    cursor:pointer;
+
+    color:white;
+}
+
+.reset{
+    background:crimson;
+}
+
+.next{
+    background:royalblue;
+}
+
+/* GRID */
+.survivor-grid{
+
+    width:100%;
+    max-width:1800px;
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
+
+    gap:18px;
+
+    padding:20px;
+
+    background:rgba(0,0,0,0.55);
+
+    border-radius:22px;
+
+    backdrop-filter:blur(6px);
+}
+
+/* CARD */
+.survivor-card{
+    display:flex;
+    flex-direction:column;
+}
+
+/* IMAGE BOX */
+.survivor{
+
+    position:relative;
+
+    aspect-ratio:1/1;
+
+    border-radius:16px;
+
+    overflow:hidden;
+
+    cursor:pointer;
+
+    transition:0.15s;
+
+    border:3px solid transparent;
+
+    background:#111;
+}
+
+.survivor:hover{
+    transform:scale(1.03);
+    border-color:crimson;
+}
+
+/* 🔥 FIX: CROPPING (30px Rand wegzoomen) */
+.survivor img{
+
+    position:absolute;
+
+    top:50%;
+    left:50%;
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    transform:translate(-50%, -50%) scale(1.22);
+}
+
+/* GREEN / RED BORDER */
+.survivor.green{
+    border-color:limegreen;
+}
+
+.survivor.red{
+    border-color:red;
+}
+
+/* CROSS */
+.cross-overlay{
+
+    position:absolute;
+
+    width:100%;
+    height:100%;
+
+    object-fit:contain;
+
+    opacity:0;
+    pointer-events:none;
+
+    transition:0.15s;
+}
+
+.survivor.dead .cross-overlay{
+    opacity:1;
+}
+
+/* NAME */
+.name-box{
+
+    margin-top:6px;
+
+    text-align:center;
+
+    font-size:13px;
+    font-weight:bold;
+
+    color:white;
+
+    background:rgba(0,0,0,0.8);
+
+    border-radius:10px;
+
+    padding:6px;
+}
+
+/* SCORE ROW (FIXED ALIGNMENT) */
+.score-row{
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    gap:8px;
+
+    margin-top:6px;
+
+    height:34px;
+}
+
+/* SCORE BUTTONS */
+.score-btn{
+
+    width:30px;
+    height:30px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border:none;
+    border-radius:6px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+    background:#333;
+    color:white;
+
+    line-height:1;
+}
+
+/* SCORE VALUE BOX */
+.score-value{
+
+    min-width:30px;
+    height:30px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    text-align:center;
+
+    background:rgba(0,0,0,0.6);
+
+    border-radius:6px;
+
+    color:white;
+
+    font-weight:bold;
+
+    line-height:1;
+}

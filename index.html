@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DBD Killer Overlay</title>
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:Arial, sans-serif;
+
+    background:url("images/background.png");
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+
+    min-height:100vh;
+    overflow-y:auto;
+}
+
+/* MAIN */
+.overlay{
+
+    width:100%;
+    min-height:100vh;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+
+    padding:25px;
+
+    background:rgba(0,0,0,0.35);
+}
+
+/* TOP BAR */
+.topbar{
+
+    width:100%;
+    max-width:1800px;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    margin-bottom:15px;
+
+    color:white;
+    font-weight:bold;
+
+    gap:15px;
+}
+
+/* INFO BOXEN */
+.info-box{
+
+    background:rgba(0,0,0,0.7);
+
+    padding:8px 14px;
+
+    border-radius:10px;
+
+    font-size:18px;
+
+    min-width:170px;
+
+    text-align:center;
+}
+
+/* INFO WRAPPER */
+.info-wrapper{
+
+    display:flex;
+
+    gap:12px;
+}
+
+/* BUTTONS */
+button{
+
+    border:none;
+    border-radius:10px;
+
+    padding:10px 14px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    color:white;
+
+    transition:0.15s ease;
+}
+
+button:active{
+    transform:scale(0.96);
+}
+
+.reset{
+    background:crimson;
+}
+
+.next{
+    background:royalblue;
+}
+
+/* GRID */
+.killer-grid{
+
+    width:100%;
+    max-width:1800px;
+
+    display:flex;
+    flex-wrap:wrap;
+
+    justify-content:center;
+
+    gap:18px;
+
+    padding:20px 30px;
+
+    background:rgba(0,0,0,0.55);
+
+    border-radius:22px;
+
+    backdrop-filter:blur(6px);
+}
+
+/* CARD */
+.killer-card{
+
+    width:150px;
+
+    display:flex;
+    flex-direction:column;
+}
+
+/* IMAGE */
+.killer{
+
+    position:relative;
+
+    aspect-ratio:1/1;
+
+    border-radius:16px;
+
+    overflow:hidden;
+
+    cursor:pointer;
+
+    background:#111;
+
+    transition:0.18s ease;
+}
+
+/* HOVER */
+.killer:hover{
+
+    transform:scale(1.04);
+
+    box-shadow:0 0 12px rgba(80,120,255,0.15);
+}
+
+/* IMAGE */
+.killer img{
+
+    position:absolute;
+
+    top:50%;
+    left:50%;
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    transform:translate(-50%, -50%) scale(1.12);
+}
+
+/* CROSS */
+.cross-overlay{
+
+    position:absolute;
+
+    width:100%;
+    height:100%;
+
+    object-fit:contain;
+
+    opacity:0;
+
+    pointer-events:none;
+
+    transition:0.2s ease;
+}
+
+.killer.dead .cross-overlay{
+    opacity:1;
+}
+
+/* NAME */
+.name-box{
+
+    margin-top:8px;
+
+    text-align:center;
+
+    font-size:13px;
+    font-weight:bold;
+
+    color:white;
+
+    background:rgba(0,0,0,0.8);
+
+    border-radius:10px;
+
+    padding:8px;
+}
+
+/* WIN SCREEN */
+.win-overlay{
+
+    position:fixed;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%, -50%) scale(0.8);
+
+    font-size:48px;
+    font-weight:bold;
+
+    color:lime;
+
+    background:rgba(0,0,0,0.9);
+
+    padding:25px 45px;
+
+    border-radius:16px;
+
+    border:2px solid lime;
+
+    opacity:0;
+
+    pointer-events:none;
+
+    transition:0.4s ease;
+
+    z-index:9999;
+
+    text-align:center;
+}
+
+.win-overlay.show{
+
+    opacity:1;
+
+    transform:translate(-50%, -50%) scale(1.1);
+
+    animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+
+    0%{
+        box-shadow:0 0 10px rgba(0,255,0,0.3);
+    }
+
+    50%{
+        box-shadow:0 0 35px rgba(0,255,0,0.8);
+    }
+
+    100%{
+        box-shadow:0 0 10px rgba(0,255,0,0.3);
+    }
+}
+
+body.winflash{
+    animation:flash 0.6s ease;
+}
+
+@keyframes flash{
+
+    0%{
+        filter:brightness(1);
+    }
+
+    50%{
+        filter:brightness(2);
+    }
+
+    100%{
+        filter:brightness(1);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+    <div class="topbar">
+
+        <button class="reset" onclick="resetAll()">
+            Reset
+        </button>
+
+        <div class="info-wrapper">
+
+            <div class="info-box">
+                Runde: <span id="round">0</span>
+            </div>
+
+            <div class="info-box">
+                Übrige Killer:
+                <span id="remaining">42</span>
+            </div>
+
+        </div>
+
+        <button class="next" onclick="nextRound()">
+            Nächste Runde
+        </button>
+
+    </div>
+
+    <div class="killer-grid" id="grid"></div>
+
+</div>
+
+<!-- WIN SCREEN -->
+<div id="winOverlay" class="win-overlay">
+    CHALLENGE GESCHAFFT
+</div>
+
+<script>
+
+const STORAGE_DEAD = "dbd_dead";
+const STORAGE_ROUND = "dbd_round";
+
+let dead = JSON.parse(localStorage.getItem(STORAGE_DEAD)) || {};
+let round = JSON.parse(localStorage.getItem(STORAGE_ROUND)) || 0;
+
+const killers = [
+
+{ name:"Der Fallensteller", image:"fallensteller" },
+{ name:"Der Geist", image:"geist" },
+{ name:"Der Hinterwäldler", image:"hinterwaeldler" },
+{ name:"Die Krankenschwester", image:"krankenschwester" },
+{ name:"Die Jägerin", image:"jaegerin" },
+{ name:"Der Wandler", image:"wandler" },
+{ name:"Die Hexe", image:"hexe" },
+{ name:"Der Doktor", image:"doktor" },
+{ name:"Der Kannibale", image:"kannibale" },
+{ name:"Der Albtraum", image:"albtraum" },
+{ name:"Das Schwein", image:"schwein" },
+{ name:"Der Clown", image:"clown" },
+{ name:"Das Gespenst", image:"gespenst" },
+{ name:"Die Legion", image:"legion" },
+{ name:"Die Seuche", image:"seuche" },
+{ name:"Ghost Face", image:"ghostface" },
+{ name:"Der Demogorgon", image:"demogorgon" },
+{ name:"Der Oni", image:"oni" },
+{ name:"Der Todesbote", image:"todesbote" },
+{ name:"Der Henker", image:"henker" },
+{ name:"Die Fäule", image:"faeule" },
+{ name:"Die Zwillinge", image:"zwillinge" },
+{ name:"Der Trickster", image:"trickster" },
+{ name:"Der Nemesis", image:"nemesis" },
+{ name:"Der Zenobit", image:"zenobit" },
+{ name:"Die Künstlerin", image:"kuenstlerin" },
+{ name:"Die Onryō", image:"onryo" },
+{ name:"Die Dredsche", image:"dredsche" },
+{ name:"Das Mastermind", image:"mastermind" },
+{ name:"Der Ritter", image:"ritter" },
+{ name:"Die Schädelhändlerin", image:"schaedelhaendlerin" },
+{ name:"Die Singularität", image:"singularitaet" },
+{ name:"Der Xenomorph", image:"xenomorph" },
+{ name:"Der Good Guy", image:"good_guy" },
+{ name:"Das Unbekannte", image:"unbekannte" },
+{ name:"Der Lich", image:"lich" },
+{ name:"Dracula", image:"dracula" },
+{ name:"Die Hundegebieterin", image:"hundegebieterin" },
+{ name:"Der Ghul", image:"ghul" },
+{ name:"Der Animatronic", image:"animatronic" },
+{ name:"Die Krasue", image:"krasue" },
+{ name:"Der Erste", image:"erste" }
+
+];
+
+function save(){
+
+    localStorage.setItem(STORAGE_DEAD, JSON.stringify(dead));
+    localStorage.setItem(STORAGE_ROUND, JSON.stringify(round));
+}
+
+function toggleDead(i){
+
+    dead[i] = !dead[i];
+
+    save();
+    render();
+}
+
+function nextRound(){
+
+    round++;
+
+    save();
+    render();
+}
+
+function resetAll(){
+
+    dead = {};
+    round = 0;
+
+    save();
+    render();
+}
+
+function checkWin(){
+
+    let win = true;
+
+    killers.forEach((k, i)=>{
+
+        if(!dead[i]){
+            win = false;
+        }
+    });
+
+    const overlay = document.getElementById("winOverlay");
+
+    if(win){
+
+        overlay.classList.add("show");
+        document.body.classList.add("winflash");
+
+    }else{
+
+        overlay.classList.remove("show");
+        document.body.classList.remove("winflash");
+    }
+}
+
+function updateRemaining(){
+
+    let remaining = killers.length;
+
+    killers.forEach((k, i)=>{
+
+        if(dead[i]){
+            remaining--;
+        }
+    });
+
+    document.getElementById("remaining").innerText = remaining;
+}
+
+function render(){
+
+    document.getElementById("round").innerText = round;
+
+    updateRemaining();
+
+    const grid = document.getElementById("grid");
+
+    grid.innerHTML = "";
+
+    killers.forEach((k, i)=>{
+
+        const card = document.createElement("div");
+
+        card.className = "killer-card";
+
+        card.innerHTML = `
+
+        <div class="killer ${dead[i] ? "dead" : ""}"
+             onclick="toggleDead(${i})">
+
+            <img src="images/killers/${k.image}.png">
+
+            <img class="cross-overlay"
+                 src="images/cross.png">
+
+        </div>
+
+        <div class="name-box">
+            ${k.name}
+        </div>
+
+        `;
+
+        grid.appendChild(card);
+    });
+
+    checkWin();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
